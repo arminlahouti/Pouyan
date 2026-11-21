@@ -111,6 +111,7 @@
       <button class="go" id="goBtn" type="button">شروع مسیریابی</button>
       <button class="main" id="locBtn" type="button">موقعیت من</button>
       <button id="resetBtn" type="button">پاک کردن مسیر</button>
+      <button id="voiceTest" type="button">تست صدا 🔊</button>
     </div>
     <ol class="steps" id="steps"></ol>
   </div>
@@ -191,6 +192,10 @@ function pickVoice(){
 if(hasTTS){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 function unlockAudio(){ try{ if(!ttsAudio) ttsAudio = new Audio(); ttsAudio.src = SILENT; ttsAudio.play().catch(() => {}); }catch(e){} }
+function speakNow(u){
+  if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 120); }
+  else speechSynthesis.speak(u);
+}
 function playOnline(t){
   if(!ttsAudio) return;
   ttsAudio.onerror = () => { if(++ttsFail >= 2) $('voiceBtn').textContent = '🔇 صدا در دسترس نیست'; };
@@ -203,10 +208,22 @@ function say(t){
     /* حتی اگر Safari اسم صدا را نشان ندهد، با زبان fa-IR خودش صدای نصب‌شده (Dariush) را انتخاب می‌کند */
     const u = new SpeechSynthesisUtterance(t); u.lang = 'fa-IR'; if(fvoice) u.voice = fvoice; u.rate = 0.95;
     u.onerror = e => { if(e.error !== 'interrupted' && e.error !== 'canceled') playOnline(t); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u); return;
+    speakNow(u); return;
   }
   playOnline(t);
 }
+$('voiceTest').onclick = () => {
+  pickVoice(); unlockAudio();
+  const vs = hasTTS ? speechSynthesis.getVoices() : [];
+  const info = 'تعداد صداها: ' + vs.length + ' | صدای فارسی: ' + (fvoice ? fvoice.name + ' ' + fvoice.lang : 'پیدا نشد');
+  setHint(info);
+  if(!hasTTS){ playOnline('سلام، من پویان هستم'); return; }
+  const u = new SpeechSynthesisUtterance('سلام، من پویان هستم'); u.lang = 'fa-IR'; if(fvoice) u.voice = fvoice;
+  u.onstart = () => setHint(info + ' | پخش شروع شد');
+  u.onend = () => setHint(info + ' | پخش تمام شد');
+  u.onerror = e => setHint(info + ' | خطا: ' + e.error, true);
+  speakNow(u);
+};
 $('voiceBtn').onclick = () => {
   if(ttsFail >= 2){
     const vs = hasTTS ? speechSynthesis.getVoices() : [];
