@@ -155,6 +155,7 @@ function rasterStyle(k){
   return {version: 8, sources, layers};
 }
 const map = new maplibregl.Map({container: 'map', center: [51.389, 35.6892], zoom: 11, style: rasterStyle(curStyle === 'dark' ? 'osm' : curStyle)});
+try{ maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true).catch(() => {}); }catch(e){}
 map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-left');
 
 function markMenu(k){ document.querySelectorAll('#lyrMenu button').forEach(b => b.classList.toggle('on', b.dataset.s === k)); }
@@ -190,19 +191,28 @@ function pickVoice(){
 if(hasTTS){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 function unlockAudio(){ try{ if(!ttsAudio) ttsAudio = new Audio(); ttsAudio.src = SILENT; ttsAudio.play().catch(() => {}); }catch(e){} }
-function say(t){
-  if(!voiceOn) return;
-  if(hasTTS && fvoice){
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'fa-IR'; u.voice = fvoice; u.rate = 0.95;
-    speechSynthesis.cancel(); speechSynthesis.speak(u); return;
-  }
-  /* اگر آیفون صدای فارسی نداشت: پخش آنلاین (غیررسمی، ممکن است کار نکند) */
+function playOnline(t){
   if(!ttsAudio) return;
   ttsAudio.onerror = () => { if(++ttsFail >= 2) $('voiceBtn').textContent = '🔇 صدا در دسترس نیست'; };
   ttsAudio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + encodeURIComponent(t);
   ttsAudio.play().catch(() => {});
 }
+function say(t){
+  if(!voiceOn) return;
+  if(hasTTS){
+    /* حتی اگر Safari اسم صدا را نشان ندهد، با زبان fa-IR خودش صدای نصب‌شده (Dariush) را انتخاب می‌کند */
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'fa-IR'; if(fvoice) u.voice = fvoice; u.rate = 0.95;
+    u.onerror = e => { if(e.error !== 'interrupted' && e.error !== 'canceled') playOnline(t); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return;
+  }
+  playOnline(t);
+}
 $('voiceBtn').onclick = () => {
+  if(ttsFail >= 2){
+    const vs = hasTTS ? speechSynthesis.getVoices() : [];
+    alert('صداهایی که Safari می‌بیند: ' + vs.length + '\n' + vs.slice(0, 15).map(v => v.name + ' ' + v.lang).join('\n'));
+    ttsFail = 0; $('voiceBtn').textContent = voiceOn ? '🔊 صدا' : '🔇 بی‌صدا'; return;
+  }
   voiceOn = !voiceOn; ttsFail = 0; $('voiceBtn').textContent = voiceOn ? '🔊 صدا' : '🔇 بی‌صدا';
   if(!voiceOn){ if(hasTTS) speechSynthesis.cancel(); if(ttsAudio) ttsAudio.pause(); }
 };
