@@ -202,15 +202,14 @@ function playOnline(t){
   ttsAudio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + encodeURIComponent(t);
   ttsAudio.play().catch(() => {});
 }
-function say(t){
+function say(t, fg){
   if(!voiceOn) return;
-  if(hasTTS){
-    /* حتی اگر Safari اسم صدا را نشان ندهد، با زبان fa-IR خودش صدای نصب‌شده (Dariush) را انتخاب می‌کند */
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'fa-IR'; if(fvoice) u.voice = fvoice; u.rate = 0.95;
-    u.onerror = e => { if(e.error !== 'interrupted' && e.error !== 'canceled') playOnline(t); };
-    speakNow(u); return;
-  }
-  playOnline(t);
+  if(!hasTTS){ playOnline(t); return; }
+  let u;
+  if(fvoice){ u = new SpeechSynthesisUtterance(t); u.lang = 'fa-IR'; u.voice = fvoice; u.rate = 0.95; }
+  else if(fg){ u = new SpeechSynthesisUtterance(fg); u.lang = 'en-US'; u.rate = 0.85; }   /* آیفون صدای فارسی به Safari نمی‌دهد: متن با حروف لاتین */
+  else return;
+  speakNow(u);
 }
 $('voiceTest').onclick = () => {
   pickVoice(); unlockAudio();
@@ -218,7 +217,7 @@ $('voiceTest').onclick = () => {
   const info = 'تعداد صداها: ' + vs.length + ' | صدای فارسی: ' + (fvoice ? fvoice.name + ' ' + fvoice.lang : 'پیدا نشد');
   setHint(info);
   if(!hasTTS){ playOnline('سلام، من پویان هستم'); return; }
-  const u = new SpeechSynthesisUtterance('سلام، من پویان هستم'); u.lang = 'fa-IR'; if(fvoice) u.voice = fvoice;
+  const u = new SpeechSynthesisUtterance(fvoice ? 'سلام، من پویان هستم' : 'salam, man pouyan hastam'); u.lang = fvoice ? 'fa-IR' : 'en-US'; if(fvoice) u.voice = fvoice; else u.rate = 0.85;
   u.onstart = () => setHint(info + ' | پخش شروع شد');
   u.onend = () => setHint(info + ' | پخش تمام شد');
   u.onerror = e => setHint(info + ' | خطا: ' + e.error, true);
@@ -331,7 +330,7 @@ function startNav(){
   document.body.classList.add('nav');
   $('navD').textContent = '...';
   $('navT').textContent = 'در حال پیدا کردن موقعیت';
-  pickVoice(); unlockAudio(); say('مسیریابی آغاز شد');
+  pickVoice(); unlockAudio(); say('مسیریابی آغاز شد', 'masir yabi aghaz shod');
   requestWake();
   watchId = navigator.geolocation.watchPosition(onFix, onErr, {enableHighAccuracy: true, maximumAge: 1000, timeout: 20000});
 }
@@ -354,7 +353,7 @@ async function buildNavRoute(from, isReroute){
   try{
     R = await fetchRoute(from, dest); drawRoute(); lastReroute = Date.now(); spoken = {k: -1, s: -1};
     if(lastHd === null) lastHd = bearing(R.coords[0], R.coords[Math.min(10, R.coords.length-1)]);
-    if(isReroute) say('مسیر جدید');
+    if(isReroute) say('مسیر جدید', 'masir jadid');
   }catch(e){ $('navT').textContent = 'مسیر پیدا نشد. اینترنت را بررسی کن.'; }
   routing = false;
 }
@@ -364,12 +363,28 @@ function snap(ll){
   return {i: bi, d: bd};
 }
 const TH = [500, 200, 50];
-function announce(k, toTurn, text){
+const FG_H = ['', 'sad', 'devist', 'sisad', 'chaharsad', 'punsad', 'sheshsad', 'haftsad', 'hashtsad', 'nohsad'];
+function fgNum(n){
+  n = Math.round(n/50)*50; if(n >= 1000) return 'hezar';
+  const h = Math.floor(n/100), r = n % 100; let t = FG_H[h];
+  if(r === 50) t += (t ? ' o ' : '') + 'panjah';
+  return t || 'panjah';
+}
+const FG_TURN = {'left':'be chap bepichid','right':'be rast bepichid','slight left':'kami be chap bepichid','slight right':'kami be rast bepichid',
+  'sharp left':'kamelan be chap bepichid','sharp right':'kamelan be rast bepichid','uturn':'dor bezanid','straight':'mostaghim edame dahid'};
+function stepFg(s){
+  const m = s.maneuver;
+  if(m.type === 'arrive') return 'be maghsad miresid';
+  if(m.type === 'roundabout' || m.type === 'rotary') return 'vared meydan shavid';
+  return FG_TURN[m.modifier || 'straight'] || 'edame dahid';
+}
+function announce(k, toTurn, text, next){
   if(spoken.k !== k) spoken = {k, s: -1};
   let idx = -1; TH.forEach((d, i) => { if(toTurn <= d) idx = i; });
   if(idx > spoken.s){
     spoken.s = idx;
-    say(idx === 2 ? 'اکنون، ' + text : fa(Math.max(50, Math.round(toTurn/50)*50)) + ' متر دیگر، ' + text);
+    say(idx === 2 ? 'اکنون، ' + text : fa(Math.max(50, Math.round(toTurn/50)*50)) + ' متر دیگر، ' + text,
+        (idx === 2 ? 'aknoon, ' : fgNum(toTurn) + ' metr digar, ') + stepFg(next));
   }
 }
 function onFix(p){
@@ -392,7 +407,7 @@ function onFix(p){
   if(follow) camera(ll, lastHd, 900);
 
   if(hav(ll, dest) < 30){
-    $('navD').textContent = 'به مقصد رسیدید 🎉'; $('navT').textContent = ''; say('به مقصد رسیدید');
+    $('navD').textContent = 'به مقصد رسیدید 🎉'; $('navT').textContent = ''; say('به مقصد رسیدید', 'be maghsad residid');
     setTimeout(stopNav, 5000); return;
   }
   if(!R){ if(!routing) buildNavRoute(ll, false); return; }
@@ -414,7 +429,7 @@ function onFix(p){
   let k = R.ends.findIndex(e => e > progress);
   if(k < 0) k = R.ends.length - 1;
   const next = R.steps[k+1], toTurn = Math.max(0, R.ends[k] - progress);
-  if(next){ const t = stepText(next); $('navD').textContent = fmtDist(toTurn); $('navT').textContent = t; announce(k, toTurn, t); }
+  if(next){ const t = stepText(next); $('navD').textContent = fmtDist(toTurn); $('navT').textContent = t; announce(k, toTurn, t, next); }
   else { $('navD').textContent = fmtDist(remain); $('navT').textContent = 'تا مقصد مستقیم ادامه دهید'; }
 }
 
