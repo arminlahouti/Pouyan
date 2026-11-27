@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2a7a">
+<title>پویان</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e6bff'/%3E%3Cpath d='M22 50V14h16a11 11 0 0 1 0 22H28' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#f5c451;--glass:rgba(255,255,255,.11);--line:rgba(255,255,255,.24)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:'Vazirmatn',Tahoma,sans-serif;color:#fff;
+    background:radial-gradient(120% 60% at 80% -10%,#3b8cff 0%,rgba(59,140,255,0) 60%),linear-gradient(180deg,#1b5fe0 0%,#0d3399 45%,#071a4a 100%);
+    background-attachment:fixed;padding:max(14px,env(safe-area-inset-top)) 14px calc(112px + env(safe-area-inset-bottom))}
+  .wrap{max-width:520px;margin:0 auto}
+  svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(3,15,60,.28)}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
+  .brand svg{width:44px;height:44px}
+  .ib{background:none;border:0;color:#fff;padding:8px;position:relative;cursor:pointer}
+  .ib .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff3b3b}
+  .hello{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:12px}
+  .av{flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;background:linear-gradient(135deg,#2a6fe8,#0c2f87);box-shadow:0 0 0 4px rgba(245,196,81,.2)}
+  .hello h1{margin:0;font-size:21px;font-weight:800}
+  .hello p{margin:4px 0 0;font-size:14px;opacity:.85}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+  .stat{padding:12px 6px;text-align:center}
+  .stat svg{color:var(--gold)}
+  .stat small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+  .stat b{display:block;font-size:19px;font-weight:800;margin-top:2px}
+  .stat b.gold{color:var(--gold)}.stat b.up{color:#4ade80}
+  .demo{font-size:11px;opacity:.65;text-align:center;margin:0 0 12px}
+  .goal{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;margin-bottom:12px;cursor:pointer;
+    background:linear-gradient(135deg,rgba(80,150,255,.45),rgba(20,70,190,.35))}
+  .goal small{font-size:13px;opacity:.9}
+  .goal b{display:block;color:var(--gold);font-size:18px;margin-top:3px}
+  .goal .tg{flex:none;width:58px;height:58px;color:#fff}
+  .goal .tg svg{width:58px;height:58px;stroke-width:1.4}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{padding:16px 6px 12px;text-align:center;font:inherit;color:#fff;cursor:pointer}
+  .tile svg{width:34px;height:34px;color:#cfe2ff;margin-bottom:6px}
+  .tile span{display:block;font-size:14px;font-weight:600}
+  nav{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+  .bar{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 92px 1fr 1fr;align-items:end;padding:8px 6px;border-radius:26px;
+    background:rgba(8,32,110,.82);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 24px rgba(3,15,60,.35)}
+  .tab{background:none;border:0;color:#b9cdf5;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
+  .tab.on{color:#fff}.tab.on:after{content:"";width:26px;height:3px;border-radius:2px;background:#fff;margin-top:2px}
+  .mid{justify-self:center;margin-top:-34px;text-align:center;color:#fff;text-decoration:none;font-size:12px}
+  .mid .btn{width:70px;height:70px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#4a9bff,#0b3cc0);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 5px rgba(59,140,255,.35),0 8px 20px rgba(3,15,60,.5)}
+  .mid .btn svg{width:42px;height:42px}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:#fff;color:#0a2a7a;font-weight:600;font-size:14px;
+    padding:10px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:10;white-space:nowrap}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9db8ee"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 64 64"><path d="M20 52V12h18a12 12 0 0 1 0 24H28" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 48c14 8 34 2 44-22" fill="none" stroke="#6fb1ff" stroke-width="4" stroke-linecap="round"/><path d="M44 24l9 0-1 9" fill="none" stroke="#6fb1ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M2 8l5 4 5-7 5 7 5-4-2 11H4z"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M5 21V11M12 21V4M19 21v-7"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="M12 12l8-8M16 4h4v4"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 7V6a2 2 0 0 1 2-2h11M17 14h.01"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM12 9v12M5 13v8h14v-8M12 9c-2-4-6-4-5-1s5 1 5 1zM12 9c2-4 6-4 5-1s-5 1-5 1z"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><svg><use href="#logo"/></svg><span>پویان</span></div>
+    <div><button class="ib soon" aria-label="اعلان‌ها"><svg class="i"><use href="#bell"/></svg><span class="dot"></span></button><button class="ib soon" aria-label="منو"><svg class="i"><use href="#menu"/></svg></button></div>
+  </header>
+
+  <section class="glass hello">
+    <div class="av">آ</div>
+    <div><h1>سلام آرمین جان 👋</h1><p>موفقیت در دستان توست...</p></div>
+  </section>
+
+  <section class="stats">
+    <div class="glass stat"><svg class="i"><use href="#crown"/></svg><small>سطح کاربری</small><b class="gold">طلایی</b></div>
+    <div class="glass stat"><svg class="i"><use href="#star"/></svg><small>امتیاز شما</small><b>۱۲٬۵۰۰</b></div>
+    <div class="glass stat"><svg class="i"><use href="#bars"/></svg><small>رشد امروز</small><b class="up">٪۱۸+</b></div>
+  </section>
+  <p class="demo">اعداد بالا فعلاً نمونه هستند</p>
+
+  <section class="glass goal soon" role="button" tabindex="0">
+    <div><small>هدف بعدی شما:</small><b>رسیدن به موفقیت بزرگ‌تر</b></div>
+    <div class="tg"><svg class="i"><use href="#target"/></svg></div>
+  </section>
+
+  <section class="grid">
+    <button class="glass tile soon"><svg class="i"><use href="#users"/></svg><span>جامعه‌ی پویان</span></button>
+    <button class="glass tile soon"><svg class="i"><use href="#gift"/></svg><span>جوایز و پاداش‌ها</span></button>
+    <button class="glass tile soon"><svg class="i"><use href="#wallet"/></svg><span>کیف پول</span></button>
+    <button class="glass tile soon"><svg class="i"><use href="#more"/></svg><span>بیشتر</span></button>
+    <button class="glass tile soon"><svg class="i"><use href="#gear"/></svg><span>تنظیمات</span></button>
+    <button class="glass tile soon"><svg class="i"><use href="#head"/></svg><span>پشتیبانی</span></button>
+  </section>
+</div>
+
+<nav>
+  <div class="bar">
+    <button class="tab on"><svg class="i"><use href="#home"/></svg>خانه</button>
+    <button class="tab soon"><svg class="i"><use href="#bars"/></svg>گزارش‌ها</button>
+    <a class="mid" href="map.html" aria-label="باز کردن نقشه و مسیریابی"><div class="btn"><svg><use href="#logo"/></svg></div>نقشه</a>
+    <button class="tab soon"><svg class="i"><use href="#chat"/></svg>پیام‌ها</button>
+    <button class="tab soon"><svg class="i"><use href="#user"/></svg>پروفایل</button>
+  </div>
+</nav>
+<div id="toast">این بخش به‌زودی اضافه می‌شود</div>
+
+<script>
+const toast = document.getElementById('toast');
+let tm;
+document.querySelectorAll('.soon').forEach(el => el.addEventListener('click', () => {
+  toast.classList.add('show'); clearTimeout(tm); tm = setTimeout(() => toast.classList.remove('show'), 1800);
+}));
+</script>
+</body>
+</html>
